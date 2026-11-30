@@ -133,6 +133,7 @@ class SecurityConfigTests {
   void blockingMissingCustomerReturnsLocalizedNotFound() throws Exception {
     mvc.perform(
             postWithCsrf("/employee/customers/-1/block", "/employee", authCookie(EMPLOYEE_EMAIL))
+                .param("blocked", "true")
                 .param("lang", "uk"))
         .andExpect(status().isNotFound())
         .andExpect(model().attribute("message", "Покупця не знайдено."));

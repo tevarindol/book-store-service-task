@@ -15,9 +15,11 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 
 @SpringBootTest
 class BookServiceTests {
+  private static final PageRequest FIRST_PAGE = PageRequest.of(0, 12);
   @Autowired private BookService service;
   @Autowired private BookRepository books;
 
@@ -36,11 +38,11 @@ class BookServiceTests {
     Book earlier = create(form("CAT-1", "Book A", true));
     Book hidden = create(form("CAT-3", "Book C", false));
 
-    assertThat(service.availableBooks(query))
+    assertThat(service.availableBooks(query, FIRST_PAGE))
         .extracting(Book::getId)
         .containsSubsequence(earlier.getId(), later.getId())
         .doesNotContain(hidden.getId());
-    assertThat(service.allBooks())
+    assertThat(service.allBooks(FIRST_PAGE))
         .extracting(Book::getId)
         .contains(earlier.getId(), later.getId(), hidden.getId());
   }
@@ -54,10 +56,10 @@ class BookServiceTests {
     create(form("SEARCH-3", "Book AA", false));
     create(form("SEARCH-4", "Book C", true));
 
-    assertThat(service.availableBooks("  oOk a  "))
+    assertThat(service.availableBooks("  oOk a  ", FIRST_PAGE))
         .extracting(Book::getId)
         .containsExactly(byTitle.getId(), byAuthor.getId());
-    assertThat(service.availableBooks("no-catalog-match")).isEmpty();
+    assertThat(service.availableBooks("no-catalog-match", FIRST_PAGE)).isEmpty();
   }
 
   @Test
@@ -139,7 +141,9 @@ class BookServiceTests {
     service.deactivate(byId.getId());
 
     assertThat(service.getIncludingInactive(byId.getId()).isActive()).isFalse();
-    assertThat(service.availableBooks("Book")).extracting(Book::getId).doesNotContain(byId.getId());
+    assertThat(service.availableBooks("Book", FIRST_PAGE))
+        .extracting(Book::getId)
+        .doesNotContain(byId.getId());
   }
 
   private Book create(BookForm form) {

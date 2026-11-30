@@ -1,7 +1,8 @@
 package dev.is_a.tevarindol.bookstore.book;
 
-import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,8 +14,10 @@ public interface BookRepository extends JpaRepository<Book, Long> {
           + "AND (:query IS NULL OR TRIM(:query) = '' "
           + "OR LOWER(b.title) LIKE LOWER(CONCAT('%', TRIM(:query), '%')) "
           + "OR LOWER(b.author) LIKE LOWER(CONCAT('%', TRIM(:query), '%'))) "
-          + "ORDER BY b.title ASC")
-  List<Book> searchActive(@Param("query") String query);
+          + "ORDER BY b.title ASC, b.id ASC")
+  Page<Book> searchActive(@Param("query") String query, Pageable pageable);
+
+  Page<Book> findAllByOrderByTitleAscIdAsc(Pageable pageable);
 
   Optional<Book> findByIdAndActiveTrue(Long id);
 

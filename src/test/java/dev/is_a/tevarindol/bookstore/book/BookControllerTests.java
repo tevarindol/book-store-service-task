@@ -14,6 +14,8 @@ import dev.is_a.tevarindol.bookstore.common.NotFoundException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.StaticMessageSource;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -34,21 +36,24 @@ class BookControllerTests {
 
   @Test
   void listsBooksWithEmptyQueryByDefault() throws Exception {
-    when(books.availableBooks("")).thenReturn(List.of(book));
+    var page = new PageImpl<>(List.of(book));
+    when(books.availableBooks("", PageRequest.of(0, 12))).thenReturn(page);
 
     mvc.perform(get("/books"))
         .andExpect(view().name("books/list"))
-        .andExpect(model().attribute("books", List.of(book)))
+        .andExpect(model().attribute("books", page))
         .andExpect(model().attribute("query", ""));
   }
 
   @Test
   void listsSearchResultsAndKeepsSubmittedQuery() throws Exception {
-    when(books.availableBooks("Book A")).thenReturn(List.of(book));
+    var request = PageRequest.of(1, 12);
+    var page = new PageImpl<>(List.of(book), request, 13);
+    when(books.availableBooks("Book A", request)).thenReturn(page);
 
-    mvc.perform(get("/books").param("q", "Book A"))
+    mvc.perform(get("/books").param("q", "Book A").param("page", "1"))
         .andExpect(view().name("books/list"))
-        .andExpect(model().attribute("books", List.of(book)))
+        .andExpect(model().attribute("books", page))
         .andExpect(model().attribute("query", "Book A"));
   }
 

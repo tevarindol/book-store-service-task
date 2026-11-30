@@ -5,6 +5,8 @@ import dev.is_a.tevarindol.bookstore.common.ConflictException;
 import dev.is_a.tevarindol.bookstore.common.NotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,8 +56,8 @@ public class AccountService {
   }
 
   @Transactional(readOnly = true)
-  public List<Account> customers() {
-    return accounts.findByRoleOrderByLastNameAscFirstNameAsc(AccountRole.CUSTOMER);
+  public Page<Account> customers(Pageable pageable) {
+    return accounts.findByRoleOrderByLastNameAscFirstNameAscIdAsc(AccountRole.CUSTOMER, pageable);
   }
 
   @Transactional(readOnly = true)
@@ -63,11 +65,11 @@ public class AccountService {
     return accounts.findByRoleOrderByLastNameAscFirstNameAsc(AccountRole.EMPLOYEE);
   }
 
-  public void setBlocked(long id, boolean blocked) {
+  public void setCustomerBlocked(long id, boolean blocked) {
     Account account =
-        accounts.findById(id).orElseThrow(() -> new NotFoundException("error.accountNotFound"));
-    if (account.getRole() != AccountRole.CUSTOMER)
-      throw new BadRequestException("error.blockCustomerOnly");
+        accounts
+            .findByIdAndRole(id, AccountRole.CUSTOMER)
+            .orElseThrow(() -> new NotFoundException("error.customerNotFound"));
     account.setBlocked(blocked);
   }
 

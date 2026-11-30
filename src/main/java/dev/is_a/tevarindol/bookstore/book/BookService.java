@@ -2,8 +2,9 @@ package dev.is_a.tevarindol.bookstore.book;
 
 import dev.is_a.tevarindol.bookstore.common.ConflictException;
 import dev.is_a.tevarindol.bookstore.common.NotFoundException;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,13 +15,13 @@ public class BookService {
   private final BookRepository books;
 
   @Transactional(readOnly = true)
-  public List<Book> availableBooks(String query) {
-    return books.searchActive(query);
+  public Page<Book> availableBooks(String query, Pageable pageable) {
+    return books.searchActive(query, pageable);
   }
 
   @Transactional(readOnly = true)
-  public List<Book> allBooks() {
-    return books.findAll();
+  public Page<Book> allBooks(Pageable pageable) {
+    return books.findAllByOrderByTitleAscIdAsc(pageable);
   }
 
   @Transactional(readOnly = true)

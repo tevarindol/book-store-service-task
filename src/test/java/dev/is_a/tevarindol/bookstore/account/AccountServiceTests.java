@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @SpringBootTest
@@ -93,7 +94,10 @@ class AccountServiceTests {
         role == AccountRole.CUSTOMER ? AccountRole.EMPLOYEE : AccountRole.CUSTOMER;
     register("list-other-role@example.com", otherRole);
 
-    List<Account> listed = role == AccountRole.CUSTOMER ? service.customers() : service.employees();
+    List<Account> listed =
+        role == AccountRole.CUSTOMER
+            ? service.customers(PageRequest.of(0, 12)).getContent()
+            : service.employees();
 
     assertThat(listed).extracting(Account::getRole).containsOnly(role);
     assertThat(listed)
@@ -105,10 +109,11 @@ class AccountServiceTests {
   void customerCanBeBlockedAndUnblocked() {
     Account customer = register("block-customer@example.com", AccountRole.CUSTOMER);
 
-    service.setBlocked(customer.getId(), true);
+    service.setCustomerBlocked(customer.getId(), true);
+    service.setCustomerBlocked(customer.getId(), true);
     assertThat(reload(customer).isBlocked()).isTrue();
 
-    service.setBlocked(customer.getId(), false);
+    service.setCustomerBlocked(customer.getId(), false);
     assertThat(reload(customer).isBlocked()).isFalse();
   }
 
@@ -116,17 +121,17 @@ class AccountServiceTests {
   void employeeCannotBeBlocked() {
     Account employee = register("block-employee@example.com", AccountRole.EMPLOYEE);
 
-    assertThatThrownBy(() -> service.setBlocked(employee.getId(), true))
-        .isInstanceOf(BadRequestException.class)
-        .hasMessage("error.blockCustomerOnly");
+    assertThatThrownBy(() -> service.setCustomerBlocked(employee.getId(), true))
+        .isInstanceOf(NotFoundException.class)
+        .hasMessage("error.customerNotFound");
     assertThat(reload(employee).isBlocked()).isFalse();
   }
 
   @Test
-  void setBlockedRejectsMissingAccount() {
-    assertThatThrownBy(() -> service.setBlocked(-1L, true))
+  void setBlockedRejectsMissingCustomer() {
+    assertThatThrownBy(() -> service.setCustomerBlocked(-1L, true))
         .isInstanceOf(NotFoundException.class)
-        .hasMessage("error.accountNotFound");
+        .hasMessage("error.customerNotFound");
   }
 
   @Test

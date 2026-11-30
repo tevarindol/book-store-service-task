@@ -1,6 +1,9 @@
 package dev.is_a.tevarindol.bookstore.book;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,8 +23,11 @@ public class BookController {
   }
 
   @GetMapping
-  public String list(@RequestParam(defaultValue = "") String q, Model model) {
-    model.addAttribute("books", books.availableBooks(q));
+  public String list(
+      @RequestParam(defaultValue = "") String q,
+      @RequestParam(defaultValue = "0") @Min(0) @Max(Integer.MAX_VALUE / 12) int page,
+      Model model) {
+    model.addAttribute("books", books.availableBooks(q, PageRequest.of(page, 12)));
     model.addAttribute("query", q);
     return "books/list";
   }

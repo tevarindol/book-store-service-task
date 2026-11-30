@@ -12,9 +12,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -41,7 +44,13 @@ public class GlobalExceptionHandler {
     return "error/error";
   }
 
-  @ExceptionHandler({BadRequestException.class, MethodArgumentNotValidException.class})
+  @ExceptionHandler({
+    BadRequestException.class,
+    HandlerMethodValidationException.class,
+    MethodArgumentNotValidException.class,
+    MethodArgumentTypeMismatchException.class,
+    MissingServletRequestParameterException.class
+  })
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public String badRequest(Exception exception, Model model, Locale locale) {
     model.addAttribute("status", 400);

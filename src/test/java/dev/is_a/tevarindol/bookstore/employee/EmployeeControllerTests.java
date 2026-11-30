@@ -3,10 +3,8 @@ package dev.is_a.tevarindol.bookstore.employee;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -37,6 +35,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
@@ -75,8 +75,8 @@ class EmployeeControllerTests {
 
   @Test
   void listsBooks() throws Exception {
-    var catalog = List.of(mock(Book.class));
-    when(books.allBooks()).thenReturn(catalog);
+    var catalog = new PageImpl<>(List.of(mock(Book.class)));
+    when(books.allBooks(PageRequest.of(0, 12))).thenReturn(catalog);
 
     mvc.perform(get("/employee/books"))
         .andExpect(view().name("employee/books"))
@@ -177,8 +177,8 @@ class EmployeeControllerTests {
 
   @Test
   void listsCustomers() throws Exception {
-    var customers = List.of(mock(Account.class));
-    when(clients.getAllClients()).thenReturn(customers);
+    var customers = new PageImpl<>(List.of(mock(Account.class)));
+    when(clients.getClients(PageRequest.of(0, 12))).thenReturn(customers);
 
     mvc.perform(get("/employee/customers"))
         .andExpect(view().name("employee/customers"))
@@ -187,19 +187,14 @@ class EmployeeControllerTests {
 
   @ParameterizedTest
   @ValueSource(booleans = {false, true})
-  void togglesCustomerBlockedState(boolean blocked) throws Exception {
-    Account otherCustomer = mock(Account.class);
-    when(otherCustomer.getId()).thenReturn(ID + 1);
-    Account customer = mock(Account.class);
-    when(customer.getId()).thenReturn(ID);
-    when(customer.isBlocked()).thenReturn(blocked);
-    when(clients.getAllClients()).thenReturn(List.of(otherCustomer, customer));
+  void setsCustomerBlockedStateAndReturnsToSelectedPage(boolean blocked) throws Exception {
+    mvc.perform(
+            post("/employee/customers/{id}/block", ID)
+                .param("blocked", Boolean.toString(blocked))
+                .param("page", "1"))
+        .andExpect(redirectedUrl("/employee/customers?page=1"));
 
-    mvc.perform(post("/employee/customers/{id}/block", ID))
-        .andExpect(redirectedUrl("/employee/customers"));
-
-    verify(clients).blockClient(ID, !blocked);
-    verify(clients, never()).blockClient(eq(ID + 1), anyBoolean());
+    verify(clients).setBlocked(ID, blocked);
   }
 
   @Test

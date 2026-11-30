@@ -22,7 +22,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
-            <tr th:each="customer : ${customers}">
+            <tr th:each="customer : ${customers.content}">
               <td
                 class="px-4 py-3 font-medium text-stone-900"
                 th:text="${customer.firstName + ' ' + customer.lastName}"
@@ -35,10 +35,12 @@
               ></td>
               <td class="px-4 py-3">
                 <form
-                  th:action="@{/employee/customers/{id}/block(id=${customer.id})}"
+                  th:action="@{/employee/customers/{id}/block(id=${customer.id},page=${customers.number})}"
                   method="post"
                 >
                   <button
+                    name="blocked"
+                    th:value="${!customer.blocked}"
                     class="rounded-md px-3 py-2 text-xs font-semibold text-white"
                     th:classappend="${customer.blocked ? 'bg-emerald-800 hover:bg-emerald-900' : 'bg-red-700 hover:bg-red-800'}"
                     th:text="${customer.blocked ? #messages.msg('employee.unblock') : #messages.msg('employee.block')}"
@@ -49,6 +51,7 @@
           </tbody>
         </table>
       </div>
+      <nav th:replace="~{fragments/layout :: pagination(${customers}, null)}"></nav>
       <a
         class="mt-6 inline-block text-sm text-stone-500 hover:text-emerald-800"
         th:href="@{/employee}"

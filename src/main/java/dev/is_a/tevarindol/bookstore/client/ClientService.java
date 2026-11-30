@@ -2,8 +2,9 @@ package dev.is_a.tevarindol.bookstore.client;
 
 import dev.is_a.tevarindol.bookstore.account.Account;
 import dev.is_a.tevarindol.bookstore.account.AccountService;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,11 +12,11 @@ import org.springframework.stereotype.Service;
 public class ClientService {
   private final AccountService accounts;
 
-  public List<Account> getAllClients() {
-    return accounts.customers();
+  public Page<Account> getClients(Pageable pageable) {
+    return accounts.customers(pageable);
   }
 
-  public void blockClient(long id, boolean blocked) {
-    accounts.setBlocked(id, blocked);
+  public void setBlocked(long id, boolean blocked) {
+    accounts.setCustomerBlocked(id, blocked);
   }
 }
