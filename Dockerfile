@@ -29,7 +29,7 @@ FROM docker.io/library/amazoncorretto:17.0.21-alpine3.24 AS runtime
 
 WORKDIR /app
 RUN addgroup -S app && adduser -S -G app app
-COPY --from=backend /workspace/build/libs/bookstore-0.0.1.jar ./app.jar
+COPY --from=backend /workspace/build/libs/bookstore-0.0.2.jar ./app.jar
 
 USER app
 EXPOSE 8080

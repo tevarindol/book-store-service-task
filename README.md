@@ -2,7 +2,7 @@
 
 ![Java 17](https://img.shields.io/badge/Java-17-007396)
 ![Spring Boot 4.2.0](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F)
-![Project version 0.0.1](https://img.shields.io/badge/Version-0.0.1-blue)
+![Project version 0.0.2](https://img.shields.io/badge/Version-0.0.2-blue)
 ![Gradle 9.9.2](https://img.shields.io/badge/Gradle-9.9.2-209BC4)
 
 A bookstore app built with Spring Boot and Thymeleaf for practice. Customers browse the catalog and place orders from their basket. Staff manage the catalog, confirm orders, and can block customer accounts.
@@ -26,7 +26,7 @@ bun run build:css
 ./gradlew bootJar
 ```
 
-Build the Tailwind stylesheet with `build:css` before packaging. Gradle does not generate it. The executable JAR is `build/libs/bookstore-0.0.1.jar`.
+Build the Tailwind stylesheet with `build:css` before packaging. Gradle does not generate it. The executable JAR is `build/libs/bookstore-0.0.2.jar`.
 
 Run `./gradlew test` to test against in-memory H2. You don’t need Bun, PostgreSQL, or a `.env` file for this.
 
@@ -56,7 +56,7 @@ After building the CSS, run this from the repository root:
 ./gradlew bootRun
 ```
 
-Spring reads `.env` automatically. If you built the JAR, you can also run `java -jar build/libs/bookstore-0.0.1.jar` from the repository root.
+Spring reads `.env` automatically. If you built the JAR, you can also run `java -jar build/libs/bookstore-0.0.2.jar` from the repository root.
 
 Open <http://localhost:8080>. By default, the app uses in-memory H2 and loses its data when it stops.
 
