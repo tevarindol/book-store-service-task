@@ -16,8 +16,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 
 @Configuration
@@ -25,17 +27,22 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 @EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfig {
   @Bean
-  SecurityFilterChain securityFilterChain(
-      HttpSecurity http,
-      JwtCookieService jwtCookies,
-      JwtProperties jwtProperties,
-      AccountJwtAuthenticationConverter jwtAuthenticationConverter,
-      CookieBearerTokenResolver cookieBearerTokenResolver)
-      throws Exception {
+  CsrfTokenRepository csrfTokenRepository(JwtProperties jwtProperties) {
     CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
     csrfTokens.setCookiePath("/");
     csrfTokens.setCookieCustomizer(
         cookie -> cookie.secure(jwtProperties.secureCookie()).sameSite("Lax"));
+    return csrfTokens;
+  }
+
+  @Bean
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http,
+      JwtCookieService jwtCookies,
+      CsrfTokenRepository csrfTokens,
+      AccountJwtAuthenticationConverter jwtAuthenticationConverter,
+      CookieBearerTokenResolver cookieBearerTokenResolver)
+      throws Exception {
     return http.authorizeHttpRequests(
             auth ->
                 auth.requestMatchers(
@@ -59,6 +66,8 @@ public class SecurityConfig {
         .csrf(
             csrf ->
                 csrf.csrfTokenRepository(csrfTokens)
+                    // LoginController rotates the token at login; JWT auth runs on every request.
+                    .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy())
                     .withObjectPostProcessor(
                         new ObjectPostProcessor<CsrfFilter>() {
                           @Override

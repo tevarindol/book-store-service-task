@@ -20,6 +20,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -37,7 +38,8 @@ class LoginControllerTests {
                   tokens,
                   new JwtCookieService(
                       new JwtProperties(
-                          "unused", "bookstore-test", AUTH_COOKIE, Duration.ofMinutes(15), false))))
+                          "unused", "bookstore-test", AUTH_COOKIE, Duration.ofMinutes(15), false)),
+                  new CookieCsrfTokenRepository()))
           .build();
 
   @Test

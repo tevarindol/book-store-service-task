@@ -95,6 +95,7 @@ class SecurityConfigTests {
                     .param("password", password))
             .andExpect(redirectedUrl("/books"))
             .andExpect(cookie().exists(jwtProperties.cookieName()))
+            .andExpect(cookie().maxAge("XSRF-TOKEN", 0))
             .andReturn();
 
     Cookie auth = login.getResponse().getCookie(jwtProperties.cookieName());
@@ -146,10 +147,21 @@ class SecurityConfigTests {
         .andExpect(status().isForbidden())
         .andExpect(cookie().doesNotExist(jwtProperties.cookieName()));
 
-    mvc.perform(postWithCsrf("/logout", "/employee", auth))
+    var page = mvc.perform(get("/employee").cookie(auth)).andExpect(status().isOk()).andReturn();
+    Cookie csrfCookie = page.getResponse().getCookie("XSRF-TOKEN");
+    CsrfToken csrf = (CsrfToken) page.getRequest().getAttribute(CsrfToken.class.getName());
+    mvc.perform(get("/employee/customers").cookie(auth, csrfCookie))
+        .andExpect(status().isOk())
+        .andExpect(cookie().doesNotExist("XSRF-TOKEN"));
+
+    mvc.perform(
+            post("/logout")
+                .cookie(auth, csrfCookie)
+                .param(csrf.getParameterName(), csrf.getToken()))
         .andExpect(redirectedUrl("/books?logout"))
         .andExpect(cookie().value(jwtProperties.cookieName(), ""))
-        .andExpect(cookie().maxAge(jwtProperties.cookieName(), 0));
+        .andExpect(cookie().maxAge(jwtProperties.cookieName(), 0))
+        .andExpect(cookie().maxAge("XSRF-TOKEN", 0));
   }
 
   private void assertRejectedAuthCookie(Cookie auth) throws Exception {
