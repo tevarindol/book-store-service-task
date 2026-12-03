@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "dev.is_a.tevarindol"
-version = "0.0.2"
+version = "0.0.3"
 description = "book-store-service-task"
 
 java {
